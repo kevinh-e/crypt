@@ -2,10 +2,10 @@ use std::collections::BTreeMap;
 
 use anyhow::Result;
 use serde::{Deserialize, Serialize};
-use zeroize::Zeroize;
+use zeroize::Zeroizing;
 
 // TODO:
-// implement zeroize on vault
+// implement zeroize on vault and entries
 // remove debug
 
 #[derive(Serialize, Deserialize, Debug)]
@@ -25,9 +25,15 @@ impl Crypt {
             entries: BTreeMap::new(),
         }
     }
-    /// doesn't need ownership, buffer zeroizes on drop
+
     pub fn from_bytes(s: &[u8]) -> Result<Crypt> {
-        let c: Crypt = serde_json::from_slice(&s)?;
-        Ok(c)
+        Ok(serde_json::from_slice(s)?)
+    }
+
+    // plain json for debugging until
+    // TODO: encryption is implemented
+    // - implement a writer and use to_writer with zeroize
+    pub fn to_bytes(&self) -> Result<Vec<u8>> {
+        Ok(serde_json::to_vec_pretty(self)?)
     }
 }
