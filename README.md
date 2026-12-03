@@ -18,16 +18,15 @@ Crypt is designed to be a simple encrypted KV store for general credentials. The
 
 ## Intended interface
 
-Since the "key" can be plaintext UTF strings, the actual key will be an ID with separate one to many KV pairs.
+Since the "key" can be plaintext UTF strings, the actual key will be an ID with separate KV pairs.
 
 ```json
 {
   "entries": {
-    "<openssl hex 16>": {
-        "key"": "github",
-        "username": "user@example.com",
-        "password": "password",
-        "notes": "Personal account"
+    "id <string>": {
+      "key": "<string>",
+      "value": "<string>",
+      "notes": "<string>"
     }
   }
 }
@@ -159,6 +158,15 @@ Full-disk encryption (FileVault), OS updates, and device security are recommende
 - [ ] Implement atomic saves, encrypted backups, and recovery tests.
 - [ ] Add auto-lock and safer clipboard behavior.
 - [ ] Polish UI
+
+## Planned features
+
+- Safe CLI
+- macOS keychain unlock instead of master password
+- Saved preferences
+- Copy in KEY=VALUE format (persistent toggle with keybind)
+- Vim mode navigation default (also supports arrow and wasd toggle + custom keybind?)
+- Group a project's entries by tag and copy .env file
 
 ## Building
 

@@ -15,6 +15,7 @@ pub struct Crypt {
 
 #[derive(Serialize, Deserialize, Debug)]
 pub struct Entry {
+    key: String,
     value: String,
     notes: String,
 }
