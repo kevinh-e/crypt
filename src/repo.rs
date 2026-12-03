@@ -52,8 +52,3 @@ pub fn save_crypt(filepath: &Path) -> Result<()> {
 
     Ok(())
 }
-
-pub fn add_entry() {}
-pub fn delete_entry() {}
-pub fn list_entries() {}
-pub fn edit_entry() {}
