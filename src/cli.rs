@@ -1,6 +1,6 @@
-use crate::crypt::Crypt;
+use crate::crypt::{Crypt, Entry};
 use anyhow::Result;
-use clap::{Parser, Subcommand};
+use clap::{Args, Parser, Subcommand};
 
 #[derive(Parser)]
 #[command(version, about = "Encrypted KV store")]
@@ -11,54 +11,45 @@ pub struct Cli {
 
 #[derive(Subcommand)]
 pub enum Cmd {
-    Add {
-        // If no key is provided in arg, rpassword interactive input
-        id: Option<String>,
-        #[arg(long, short)]
-        key: Option<String>,
-    },
-    Edit {
-        id: Option<String>,
-        #[arg(long, short)]
-        key: Option<String>,
-    },
-    Delete {
-        id: Option<String>,
-        #[arg(long, short)]
-        key: Option<String>,
-    },
+    Add(EntryRef),
+    Edit(EntryRef),
+    Delete(EntryRef),
     List {
         #[arg(long, short)]
         verbose: bool,
     },
     Reset,
-    Copy {
-        id: Option<String>,
-        #[arg(long, short)]
-        key: Option<String>,
-    },
+    Copy(EntryRef),
+}
+
+#[derive(Args)]
+pub struct EntryRef {
+    id: String,
+    // future flags to add
+    // #[arg(long, short)]
+    // key: Option<String>,
 }
 
 pub fn handle_cli(cli: Cli, c: &Crypt) -> Result<()> {
     match cli.cmd {
-        Cmd::Add { id, key } => handle_add(c, id, key),
-        Cmd::Edit { id, key } => handle_edit(c, id, key),
-        Cmd::Delete { id, key } => handle_delete(c, id, key),
+        Cmd::Add(entry) => handle_add(c, &entry),
+        Cmd::Edit(entry) => handle_edit(c, &entry),
+        Cmd::Delete(entry) => handle_delete(c, &entry),
         Cmd::List { verbose } => handle_list_entries(verbose),
         Cmd::Reset => handle_reset(),
-        Cmd::Copy { id, key } => handle_copy(c, id, key),
+        Cmd::Copy(entry) => handle_copy(c, &entry),
     }
 }
 
-fn handle_add(c: &Crypt, id: Option<String>, key: Option<String>) -> Result<()> {
+fn handle_add(c: &Crypt, entry: &EntryRef) -> Result<()> {
     todo!()
 }
 
-fn handle_edit(c: &Crypt, id: Option<String>, key: Option<String>) -> Result<()> {
+fn handle_edit(c: &Crypt, entry: &EntryRef) -> Result<()> {
     todo!()
 }
 
-fn handle_delete(c: &Crypt, id: Option<String>, key: Option<String>) -> Result<()> {
+fn handle_delete(c: &Crypt, entry: &EntryRef) -> Result<()> {
     todo!()
 }
 
@@ -69,6 +60,6 @@ fn handle_list_entries(verbose: bool) -> Result<()> {
 fn handle_reset() -> Result<()> {
     todo!()
 }
-fn handle_copy(c: &Crypt, id: Option<String>, key: Option<String>) -> Result<()> {
+fn handle_copy(c: &Crypt, entry: &EntryRef) -> Result<()> {
     todo!()
 }
