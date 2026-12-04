@@ -48,7 +48,10 @@ impl Crypt {
 
     pub fn add_entry(&mut self, id: Option<String>, entry: Entry) -> Result<()> {
         let entry_id = id.unwrap_or_else(|| self.default_id());
-        ensure!(self.entries.contains_key(&entry_id));
+        ensure!(
+            self.entries.contains_key(&entry_id),
+            "Entry already exists with the same id"
+        );
         self.entries.insert(entry_id, entry);
 
         Ok(())
