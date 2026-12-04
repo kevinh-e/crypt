@@ -31,7 +31,7 @@ fn main() -> Result<()> {
     print!("{:?}", save_path);
     print!("{:?}", c);
 
-    handle_cli(cli, &c);
+    handle_cli(cli, &c)?;
 
     Ok(())
 }
