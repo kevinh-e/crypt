@@ -1,29 +1,31 @@
 use std::collections::BTreeMap;
 
-use anyhow::Result;
+use anyhow::{Result, ensure};
 use serde::{Deserialize, Serialize};
-use zeroize::{Zeroize, Zeroizing};
+use zeroize::{Zeroize, ZeroizeOnDrop, Zeroizing};
 
 // TODO:
-// implement zeroize on vault and entries
+// implement zeroize on crypt and entries
 // remove debug
 
 #[derive(Serialize, Deserialize, Debug)]
 pub struct Crypt {
     entries: BTreeMap<String, Entry>,
+    iter: usize,
 }
 
-#[derive(Serialize, Deserialize, Debug, Zeroize)]
+#[derive(Serialize, Deserialize, Debug, ZeroizeOnDrop)]
 pub struct Entry {
-    key: String,
-    value: String,
-    notes: String,
+    key: Option<String>,
+    value: Option<String>,
+    notes: Option<String>,
 }
 
 impl Crypt {
     pub fn new() -> Crypt {
         Crypt {
             entries: BTreeMap::new(),
+            iter: 0,
         }
     }
 
@@ -38,14 +40,23 @@ impl Crypt {
         Ok(serde_json::to_vec_pretty(self)?)
     }
 
+    /// use the iter value for id and iterate
+    pub fn default_id(&mut self) -> String {
+        self.iter += 1;
+        (self.iter - 1).to_string()
+    }
+
+    pub fn add_entry(&mut self, id: Option<String>, entry: Entry) -> Result<()> {
+        let entry_id = id.unwrap_or_else(|| self.default_id());
+        ensure!(self.entries.contains_key(&entry_id));
+        self.entries.insert(entry_id, entry);
+
+        Ok(())
+    }
+
     /// Returns:
     ///     - Option<Entry>: the old entry
-    pub fn set_entry(
-        self,
-        id: Option<String>,
-        key: Option<String>,
-        value: Zeroizing<String>,
-    ) -> Result<Option<Zeroizing<Entry>>> {
+    pub fn set_entry(self, entry: Entry) -> Result<Option<Entry>> {
         todo!()
     }
 
