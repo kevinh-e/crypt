@@ -5,7 +5,6 @@ use serde::{Deserialize, Serialize};
 use zeroize::{Zeroize, ZeroizeOnDrop, Zeroizing};
 
 // TODO:
-// implement zeroize on crypt and entries
 // remove debug
 
 #[derive(Serialize, Deserialize, Debug)]
@@ -49,8 +48,9 @@ impl Crypt {
     pub fn add_entry(&mut self, id: Option<String>, entry: Entry) -> Result<()> {
         let entry_id = id.unwrap_or_else(|| self.default_id());
         ensure!(
-            self.entries.contains_key(&entry_id),
-            "Entry already exists with the same id"
+            !self.entries.contains_key(&entry_id),
+            "Entry already exists with the same id {}",
+            &entry_id
         );
         self.entries.insert(entry_id, entry);
 
@@ -77,5 +77,11 @@ impl Crypt {
 
     pub fn copy_entry() -> Result<()> {
         todo!()
+    }
+}
+
+impl Entry {
+    pub fn new(key: Option<String>, value: Option<String>, notes: Option<String>) -> Entry {
+        Entry { key, value, notes }
     }
 }
