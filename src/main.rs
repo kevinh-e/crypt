@@ -23,15 +23,18 @@ fn main() -> Result<()> {
     fs::create_dir_all(&save_dir)?;
 
     let save_path = save_dir.join(DEFAULT_SAVE_NAME);
-    let c = init_save(&save_path).context("Failed to load saved Crypt")?;
+    let mut c = init_save(&save_path).context("Failed to load saved Crypt")?;
     // immediately save after loading
     write_crypt(&save_path, &c)?;
     save_crypt(&save_path)?;
 
-    print!("{:?}", save_path);
+    handle_cli(cli, &mut c)?;
+
+    println!("{:?}", save_path);
     print!("{:?}", c);
 
-    handle_cli(cli, &c)?;
+    write_crypt(&save_path, &c)?;
+    save_crypt(&save_path)?;
 
     Ok(())
 }
