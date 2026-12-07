@@ -1,3 +1,5 @@
+use std::io;
+
 use crate::crypt::{Crypt, Entry};
 use anyhow::Result;
 use clap::{Args, Parser, Subcommand};
@@ -24,13 +26,13 @@ pub enum Cmd {
 
 #[derive(Args)]
 pub struct EntryRef {
-    id: String,
+    id: Option<String>,
     // future flags to add
     // #[arg(long, short)]
     // key: Option<String>,
 }
 
-pub fn handle_cli(cli: Cli, c: &Crypt) -> Result<()> {
+pub fn handle_cli(cli: Cli, c: &mut Crypt) -> Result<()> {
     match cli.cmd {
         Cmd::Add(entry) => handle_add(c, &entry),
         Cmd::Edit(entry) => handle_edit(c, &entry),
@@ -41,8 +43,24 @@ pub fn handle_cli(cli: Cli, c: &Crypt) -> Result<()> {
     }
 }
 
-fn handle_add(c: &Crypt, entry: &EntryRef) -> Result<()> {
-    todo!()
+fn handle_add(c: &mut Crypt, entry: &EntryRef) -> Result<()> {
+    let mut key = String::new();
+    println!("Key");
+    io::stdin().read_line(&mut key)?;
+
+    println!("Value");
+    let value = rpassword::prompt_password(format!("{}: ", key.trim()))?;
+
+    println!("Notes");
+    let mut notes = String::new();
+    print!("{}: ", key.trim());
+    io::stdin().read_line(&mut notes)?;
+    c.add_entry(
+        entry.id.clone(),
+        Entry::new(Some(key), Some(value), Some(notes)),
+    )?;
+
+    Ok(())
 }
 
 fn handle_edit(c: &Crypt, entry: &EntryRef) -> Result<()> {
