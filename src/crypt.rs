@@ -32,10 +32,10 @@ impl Crypt {
     pub fn to_bytes(&self) -> Result<Zeroizing<Vec<u8>>> {
         // Measure the size of the crypt to statically size the output vec
         let mut measure = LenMeasure::new();
-        serde_json::to_writer(&mut measure, self)?;
+        serde_json::to_writer_pretty(&mut measure, self)?;
 
         let mut ret = Zeroizing::new(Vec::with_capacity(measure.size));
-        serde_json::to_writer(&mut *ret, self)?;
+        serde_json::to_writer_pretty(&mut *ret, self)?;
         Ok(ret)
     }
 
