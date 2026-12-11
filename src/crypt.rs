@@ -41,8 +41,10 @@ impl Crypt {
 
     /// use the iter value for id and iterate
     pub fn default_id(&mut self) -> String {
-        self.iter += 1;
-        (self.iter - 1).to_string()
+        while self.entries.contains_key(&self.iter.to_string()) {
+            self.iter += 1;
+        }
+        (self.iter).to_string()
     }
 
     pub fn add_entry(&mut self, id: Option<String>, entry: Entry) -> Result<()> {
