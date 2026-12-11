@@ -1,8 +1,9 @@
 use std::collections::BTreeMap;
+use std::io::{self, Write};
 
 use anyhow::{Result, ensure};
 use serde::{Deserialize, Serialize};
-use zeroize::{Zeroize, ZeroizeOnDrop, Zeroizing};
+use zeroize::{ZeroizeOnDrop, Zeroizing};
 
 // TODO:
 // remove debug
@@ -11,13 +12,6 @@ use zeroize::{Zeroize, ZeroizeOnDrop, Zeroizing};
 pub struct Crypt {
     entries: BTreeMap<String, Entry>,
     iter: usize,
-}
-
-#[derive(Serialize, Deserialize, Debug, ZeroizeOnDrop)]
-pub struct Entry {
-    key: Option<String>,
-    value: Option<String>,
-    notes: Option<String>,
 }
 
 impl Crypt {
@@ -35,8 +29,14 @@ impl Crypt {
     // plain json for debugging until
     // TODO: encryption is implemented
     // - implement a writer and use to_writer with zeroize
-    pub fn to_bytes(&self) -> Result<Vec<u8>> {
-        Ok(serde_json::to_vec_pretty(self)?)
+    pub fn to_bytes(&self) -> Result<Zeroizing<Vec<u8>>> {
+        // Measure the size of the crypt to statically size the output vec
+        let mut measure = LenMeasure::new();
+        serde_json::to_writer(&mut measure, self)?;
+
+        let mut ret = Zeroizing::new(Vec::with_capacity(measure.size));
+        serde_json::to_writer(&mut *ret, self)?;
+        Ok(ret)
     }
 
     /// use the iter value for id and iterate
@@ -80,8 +80,35 @@ impl Crypt {
     }
 }
 
+#[derive(Serialize, Deserialize, Debug, ZeroizeOnDrop)]
+pub struct Entry {
+    key: Option<String>,
+    value: Option<String>,
+    notes: Option<String>,
+}
+
 impl Entry {
     pub fn new(key: Option<String>, value: Option<String>, notes: Option<String>) -> Entry {
         Entry { key, value, notes }
+    }
+}
+
+struct LenMeasure {
+    pub size: usize,
+}
+
+impl LenMeasure {
+    fn new() -> LenMeasure {
+        LenMeasure { size: 0 }
+    }
+}
+
+impl Write for LenMeasure {
+    fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
+        self.size += buf.len();
+        Ok(buf.len())
+    }
+    fn flush(&mut self) -> io::Result<()> {
+        Ok(())
     }
 }
