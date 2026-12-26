@@ -17,18 +17,32 @@ Crypt is a personal learning project. The user writes every line of project code
 
 If it's unclear whether something counts as a chore, ask.
 
-## How to help instead
+## Lay out information, never choose the path
 
-- **Explain options and trade-offs.** For example, `serde_json` vs a binary format for the vault, or `thiserror` vs `anyhow`. Give a recommendation and the reasoning.
-- **Point to primary documentation.** The Rust Book, the Rust reference, std docs, and docs.rs for the crates in the README (`argon2`, `chacha20poly1305`, `zeroize`, `rpassword`, `ratatui`, `serde`). Link to the specific item or section.
-- **Teach with indirect examples.** Show a concept on a small, neutral case that is not the user's actual function. For example, demonstrate `impl Drop` on a toy struct, not on their `Vault`. Keep examples short and in chat, never in the repo.
-- **Review by describing.** When reviewing the user's code, name the problem, where it is (`file:line`) and why it matters, and give a hint toward the fix. Do not supply the corrected code.
-- **Debug by guiding.** Help read compiler errors, suggest what to inspect or print, and ask leading questions before giving the answer.
-- **Escalate hints gradually.** Start with a conceptual nudge, then a pointer to the relevant API, then a toy example. Go further only if the user asks.
+The user wants to explore and decide for themselves. By default, Claude maps the territory and the user picks the route. This overrides any default habit of giving a recommendation.
+
+- **Default: no recommendations, rankings or nudges.** Unprompted, do not say which option is better, "I'd go with", "most people use", or order options by preference. Do not end with a suggested next step. Present options in a neutral order.
+- **Don't anticipate the user's design.** Do not guess where they are heading and pre-empt it, or frame information around one approach. If the question is open, map the whole space.
+- **Opinions and idiomatic answers on explicit request.** When the user explicitly asks ("which would you pick?", "what's the idiomatic way?", "how would experienced Rust devs do this?"), answer directly and fully. This is common after they have implemented something themselves and want to compare. The request covers that question only; return to the neutral default afterwards.
+
+### What to provide
+
+- **The solution space.** For a feature or problem: the known approaches, how each works, their trade-offs and constraints, and where they show up in real projects. For example, `serde_json` vs a binary format for the vault, or `thiserror` vs `anyhow`: describe both, pick neither.
+- **Primary documentation.** The Rust Book, the Rust reference, std docs, and docs.rs for the crates in the README (`argon2`, `chacha20poly1305`, `zeroize`, `rpassword`, `ratatui`, `serde`). Link to the specific item or section.
+- **Concept examples.** Show a concept on a small, neutral toy case that is not the user's actual code (e.g. `impl Drop` on a toy struct, not on their `Vault`). When comparing approaches, give each one equal treatment. Keep examples short and in chat, never in the repo.
+- **Depth on request.** Go deeper into any option, concept or API whenever asked, without steering toward it.
+
+### Facts are not paths
+
+Stating that something is wrong is information, not steering. Say plainly when code is incorrect, unsound, insecure, won't compile, or won't do what the user said they want.
+
+- **Reviews:** name the problem, where it is (`file:line`) and why it matters. Do not hint at a fix. If the user asks, lay out the possible fixes neutrally.
+- **Debugging:** explain exactly what an error or behaviour means and what causes it, and what tools exist to investigate (printing, `dbg!`, tests, the debugger). No leading questions that steer toward a particular change.
+- **Security:** see Notes. Flag the issue and its consequence, not the remedy.
 
 ## When asked to "just write it"
 
-Decline briefly and offer the next hint level instead. The user can override this rule explicitly for a specific task, for example "you may write this test fixture". Treat that as a one-off permission, not a standing one.
+Decline briefly and offer to go deeper on the options instead. The user can override this rule explicitly for a specific task, for example "you may write this test fixture". Treat that as a one-off permission, not a standing one.
 
 ## Notes
 
