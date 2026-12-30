@@ -18,7 +18,7 @@ pub fn init_save(save_path: &Path) -> Result<Crypt> {
         .open(save_path)
         .is_ok()
     {
-        return Ok(Crypt::new());
+        return new_save(save_path);
     };
 
     // try a temp file from previous incomplete save, otherwise load normally
@@ -52,3 +52,34 @@ pub fn save_crypt(filepath: &Path) -> Result<()> {
 
     Ok(())
 }
+
+pub fn new_save(filepath: &Path) -> Result<Crypt> {}
+
+// NOTE: how to build an encrypted save file with a header
+//
+// File layout:
+// # --- HEADER ---
+// [ magic number ]
+// [ version ]
+// [ slot count ]
+// --- KEK SLOTS ---
+// [ key type ]
+// [ argon2: version + variant (2id) ]
+// [ argon2: m_cost ]
+// [ argon2: t_cost ]
+// [ argon2: p_cost ]
+// [ argon2: salt ]
+// [ DEK nonce ]
+// [ wrapped DEK ]
+// [ DEK tag ]
+// --- DATA ---
+// [ chacha nonce ]
+// [ cyphertext + tag ]
+//
+// Version reference:
+// --- v1 ---
+// argon2id: RFC 9106 s.4
+// XChaCha20-Poly1305
+//
+// Steps to build:
+// -

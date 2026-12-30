@@ -72,15 +72,7 @@ The master-password recovery path remains available without Touch ID or the orig
 
 ### Proposed vault file
 
-A versioned binary envelope, conceptually:
-
-```text
-magic | format_version | KDF parameters | KDF salt
-      | password-wrapped DEK + wrap nonce
-      | vault nonce | encrypted entries + authentication tag
-```
-
-Keychain integration stores a separate protected copy of the DEK **outside** this portable vault file. The final format must specify canonical encoding, size limits, and precisely which fields are authenticated by each encryption operation.
+A versioned binary envelope: a version-invariant preamble (magic number, version) followed by a header, key slots and data defined per version. The full reference is in [docs/FORMAT.md](docs/FORMAT.md).
 
 The format is **not finalized**. Avoid producing permanent vault files until migration and backward-compatibility rules are defined.
 
