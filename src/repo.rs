@@ -1,6 +1,7 @@
+use crate::consts::TEMP_FILE_EXTENSION;
 use crate::crypt::Crypt;
 
-use std::fs::{self, OpenOptions};
+use std::fs::{self, File, OpenOptions};
 use std::path::{Path, PathBuf};
 
 use anyhow::Result;
@@ -12,17 +13,16 @@ use zeroize::Zeroizing;
 // return the object
 pub fn init_save(save_path: &Path) -> Result<Crypt> {
     // TODO: file permissions
-    if OpenOptions::new()
+    if let Ok(f) = OpenOptions::new()
         .create_new(true)
         .write(true)
         .open(save_path)
-        .is_ok()
     {
-        return new_save(save_path);
+        return new_save(f);
     };
 
     // try a temp file from previous incomplete save, otherwise load normally
-    let temp_savepath: PathBuf = save_path.with_extension("tmp");
+    let temp_savepath: PathBuf = save_path.with_extension(TEMP_FILE_EXTENSION);
     let c = match load_file(&temp_savepath) {
         Ok(c) => c,
         // TODO: assuming permissions are valid for now (error handling when perms fail)
@@ -38,22 +38,33 @@ pub fn load_file(filepath: &Path) -> Result<Crypt> {
     Crypt::from_bytes(&buf)
 }
 
+// TODO: encrypted version
 pub fn write_crypt(filepath: &Path, c: &Crypt) -> Result<()> {
     // TODO: file permissions
     // flush with sync_all
-    fs::write(filepath.with_extension("tmp"), c.to_bytes()?)?;
+    fs::write(filepath.with_extension(TEMP_FILE_EXTENSION), c.to_bytes()?)?;
 
     Ok(())
 }
 
 pub fn save_crypt(filepath: &Path) -> Result<()> {
-    let temp_filepath: PathBuf = filepath.with_extension("tmp");
+    let temp_filepath: PathBuf = filepath.with_extension(TEMP_FILE_EXTENSION);
     fs::rename(temp_filepath, filepath)?;
 
     Ok(())
 }
 
-pub fn new_save(filepath: &Path) -> Result<Crypt> {}
+pub fn new_save(mut f: File) -> Result<Crypt> {
+    write_header(&mut f)?;
+
+    let pass = Zeroizing::new(rpassword::prompt_password(
+        "Set the password for your crypt:",
+    )?);
+
+    Ok(Crypt::new())
+}
+
+fn write_header(f: &mut File) -> Result<()> {}
 
 // NOTE: how to build an encrypted save file with a header
 //
@@ -69,11 +80,10 @@ pub fn new_save(filepath: &Path) -> Result<Crypt> {}
 // [ argon2: t_cost ]
 // [ argon2: p_cost ]
 // [ argon2: salt ]
-// [ DEK nonce ]
-// [ wrapped DEK ]
-// [ DEK tag ]
+// [ wrapped DEK nonce ]
+// [ wrapped DEK + tag ]
 // --- DATA ---
-// [ chacha nonce ]
+// [ cyphertext nonce ]
 // [ cyphertext + tag ]
 //
 // Version reference:
@@ -82,4 +92,9 @@ pub fn new_save(filepath: &Path) -> Result<Crypt> {}
 // XChaCha20-Poly1305
 //
 // Steps to build:
-// -
+// - build header method
+// - set password on first launch
+// - encrypt Crypt
+// - write whole file
+// - validation
+// - change password/ add password
