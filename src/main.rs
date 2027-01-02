@@ -1,12 +1,12 @@
 mod cli;
 mod consts;
 mod crypt;
-mod repo;
+mod file;
 
 use clap::Parser;
 use cli::{Cli, handle_cli};
 use consts::{DEFAULT_DATA_LOCATION, DEFAULT_SAVE_NAME};
-use repo::{init_save, save_crypt, write_crypt};
+use file::repo::{init_save, save_crypt, write_crypt};
 
 use std::fs::{self};
 use std::path::PathBuf;

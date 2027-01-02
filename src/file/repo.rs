@@ -1,7 +1,8 @@
-use crate::consts::TEMP_FILE_EXTENSION;
+use super::consts::{FILE_VERSION, MAGIC, TEMP_FILE_EXTENSION};
 use crate::crypt::Crypt;
 
 use std::fs::{self, File, OpenOptions};
+use std::io::Write;
 use std::path::{Path, PathBuf};
 
 use anyhow::Result;
@@ -64,7 +65,11 @@ pub fn new_save(mut f: File) -> Result<Crypt> {
     Ok(Crypt::new())
 }
 
-fn write_header(f: &mut File) -> Result<()> {}
+fn write_header(f: &mut File) -> Result<()> {
+    f.write_all(&MAGIC);
+    f.write_all(&FILE_VERSION);
+    f.write_all()
+}
 
 // NOTE: how to build an encrypted save file with a header
 //

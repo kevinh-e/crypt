@@ -40,6 +40,7 @@ pub fn handle_cli(cli: Cli, c: &mut Crypt) -> Result<()> {
         Cmd::List { verbose } => handle_list_entries(verbose),
         Cmd::Reset => handle_reset(),
         Cmd::Copy(entry) => handle_copy(c, &entry),
+        Cmd::Password() => handle_set_password(),
     }
 }
 
@@ -49,6 +50,7 @@ fn handle_add(c: &mut Crypt, entry: &EntryRef) -> Result<()> {
     io::stdin().read_line(&mut key)?;
 
     println!("Value");
+    // rpassword's buffer is wiped from lib method
     let value = rpassword::prompt_password(format!("{}: ", key.trim()))?;
 
     println!("Notes");
@@ -78,6 +80,11 @@ fn handle_list_entries(verbose: bool) -> Result<()> {
 fn handle_reset() -> Result<()> {
     todo!()
 }
+
 fn handle_copy(c: &Crypt, entry: &EntryRef) -> Result<()> {
+    todo!()
+}
+
+fn handle_set_password() -> Result<()> {
     todo!()
 }
