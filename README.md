@@ -54,7 +54,7 @@ The DEK is independent of the master password so the password can be changed by 
 
 ### Master password
 
-- Derive a **key-encryption key (KEK)** from the master password using **Argon2id**, a unique random salt, and stored KDF parameters.
+- Derive a **key-encryption key (KEK)** from the master password using **Argon2id**, with a random per-vault salt and KDF parameters stored once in the vault header and shared by all key slots.
 - Use an authenticated-encryption operation to wrap the DEK under this KEK, with its own fresh nonce.
 - On unlock, derive the KEK again, authenticate and unwrap the DEK, then decrypt the vault.
 - Calibrate Argon2id parameters for the target machine; record exact parameters in the vault header for future compatibility.
@@ -72,7 +72,7 @@ The master-password recovery path remains available without Touch ID or the orig
 
 ### Proposed vault file
 
-A versioned binary envelope: a version-invariant preamble (magic number, version) followed by a header, key slots and data defined per version. The full reference is in [docs/FORMAT.md](docs/FORMAT.md).
+A versioned binary envelope: a version-invariant preamble (magic number, version) followed by a header (shared KDF parameters and salt, slot count), key slots (each wrapping the DEK) and data, defined per version. The full reference is in [docs/FORMAT.md](docs/FORMAT.md).
 
 The format is **not finalized**. Avoid producing permanent vault files until migration and backward-compatibility rules are defined.
 

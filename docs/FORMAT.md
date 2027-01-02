@@ -23,8 +23,9 @@ Same position, width and encoding in every version.
 | Data | XChaCha20-Poly1305      | 256-bit key, 192-bit nonce, 128-bit tag |
 | Wrap | TBD                     | TBD                                     |
 
-KDF parameters for new slots (RFC 9106 §4, second option). Reads use the
-slot's stored parameters.
+KDF parameters for new vaults (RFC 9106 §4, second option). One set of
+parameters and one salt is stored in the header and shared by every key slot.
+Reads use the header's stored parameters.
 
 | Parameter | Value             |
 | --------- | ----------------- |
@@ -40,25 +41,30 @@ Header, key slots, data, in order after the preamble.
 
 #### Header
 
-| Offset | Size (bytes) | Type | Field      | Notes               |
-| ------ | ------------ | ---- | ---------- | ------------------- |
-| 0      | TBD          | TBD  | slot count | number of key slots |
+KDF parameters shared by all key slots, then the slot count.
+
+| Offset | Size (bytes) | Type  | Field                    | Notes                  |
+| ------ | ------------ | ----- | ------------------------ | ---------------------- |
+| 0      | TBD          | TBD   | argon2 version + variant | Argon2id, 0x13         |
+| TBD    | TBD          | TBD   | argon2 `m_cost`          | KiB                    |
+| TBD    | TBD          | TBD   | argon2 `t_cost`          | passes                 |
+| TBD    | TBD          | TBD   | argon2 `p_cost`          | lanes                  |
+| TBD    | TBD          | bytes | argon2 salt              | unique per vault       |
+| TBD    | TBD          | TBD   | slot count               | number of key slots    |
+
+Changing the KDF parameters or salt changes every slot's KEK, so every slot
+must be rewrapped.
 
 #### Key slot
 
 Repeated `slot count` times. Each wraps the same DEK under its own KEK.
 
-| Offset | Size (bytes) | Type  | Field                    | Notes           |
-| ------ | ------------ | ----- | ------------------------ | --------------- |
-| 0      | TBD          | TBD   | key type                 |                 |
-| TBD    | TBD          | TBD   | argon2 version + variant | Argon2id, 0x13  |
-| TBD    | TBD          | TBD   | argon2 `m_cost`          | KiB             |
-| TBD    | TBD          | TBD   | argon2 `t_cost`          | passes          |
-| TBD    | TBD          | TBD   | argon2 `p_cost`          | lanes           |
-| TBD    | TBD          | bytes | argon2 salt              | unique per slot |
-| TBD    | TBD          | bytes | DEK nonce                | wrap nonce      |
-| TBD    | 32           | bytes | wrapped DEK              | 256-bit DEK     |
-| TBD    | 16           | bytes | DEK tag                  |                 |
+| Offset | Size (bytes) | Type  | Field       | Notes       |
+| ------ | ------------ | ----- | ----------- | ----------- |
+| 0      | TBD          | TBD   | key type    |             |
+| TBD    | TBD          | bytes | DEK nonce   | wrap nonce  |
+| TBD    | 32           | bytes | wrapped DEK | 256-bit DEK |
+| TBD    | 16           | bytes | DEK tag     |             |
 
 #### Data
 
