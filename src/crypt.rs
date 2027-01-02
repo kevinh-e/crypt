@@ -28,7 +28,6 @@ impl Crypt {
 
     // plain json for debugging until
     // TODO: encryption is implemented
-    // - implement a writer and use to_writer with zeroize
     pub fn to_bytes(&self) -> Result<Zeroizing<Vec<u8>>> {
         // Measure the size of the crypt to statically size the output vec
         let mut measure = LenMeasure::new();
